@@ -46,6 +46,13 @@ Para activar el tema y el mensaje de bienvenida, necesitas editar tu perfil de P
 
 3.  Guarda el archivo y reinicia tu terminal (o ejecuta `. $PROFILE` para recargar).
 
+Al iniciar una sesión verás una cabecera textual `DEVCITO TERMINAL` en modo desarrollador, dentro de un marco TUI redondeado, y un dashboard con:
+
+* Estado visual de la sesión y hora actual.
+* Usuario, equipo y consumo de RAM.
+* Versiones detectadas de Node, Java, PHP y Go.
+* Una noticia tecnológica aleatoria almacenada en caché para no ralentizar cada inicio.
+
 ## 🎨 Personalización
 
 ### Script de Bienvenida (`welcome.ps1`)

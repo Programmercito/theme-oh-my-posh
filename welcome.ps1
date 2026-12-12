@@ -181,91 +181,90 @@ if ($newsDisp.Length -gt $maxNewsLen) {
     $newsDisp = $newsDisp.Substring(0, $maxNewsLen - 3) + "..."
 }
 
-# Output UI using native Write-Host colors
-Write-Host ""
-
-# Large 3D Shadow DEV MODE ASCII Banner (Green & Cyan alternate)
-Write-Host "  ██████╗ ███████╗██╗   ██╗    ███╗   ███╗ ██████╗ ██████╗ ███████╗" -ForegroundColor Green
-Write-Host "  ██╔══██╗██╔════╝██║   ██║    ████╗ ████║██╔═══██╗██╔══██╗██╔════╝" -ForegroundColor Cyan
-Write-Host "  ██║  ██║█████╗  ██║   ██║    ██╔████╔██║██║   ██║██║  ██║█████╗  " -ForegroundColor Green
-Write-Host "  ██║  ██║██╔══╝  ╚██╗ ██╔╝    ██║╚██╔╝██║██║   ██║██║  ██║██╔══╝  " -ForegroundColor Cyan
-Write-Host "  ██████╔╝███████╗ ╚████╔╝     ██║ ╚═╝ ██║╚██████╔╝██████╔╝███████╗" -ForegroundColor Green
-Write-Host "  ╚═════╝ ╚══════╝  ╚═══╝      ╚═╝     ╚═╝ ╚══════╝ ╚═════╝ ╚══════╝" -ForegroundColor Cyan
-Write-Host ""
-
-# Line 1: Header Border
-Write-Host "  $c_ul$c_hz$c_hz  " -ForegroundColor Green -NoNewline
-Write-Host "$greeting  " -ForegroundColor Green -NoNewline
-Write-Host "[" -ForegroundColor DarkGray -NoNewline
-Write-Host $timeNow -ForegroundColor Cyan -NoNewline
-Write-Host "]  " -ForegroundColor DarkGray -NoNewline
-Write-Host ([string]$c_hz * 38) -ForegroundColor Green
-
-# Line 2: Empty card space for breathing room
-Write-Host "  $c_vr" -ForegroundColor Green
-
-# Line 3: User & RAM
-Write-Host "  $c_vr  " -ForegroundColor Green -NoNewline
-Write-Host $i_user -ForegroundColor Cyan -NoNewline
-Write-Host " $user" -ForegroundColor Cyan -NoNewline
-Write-Host "@" -ForegroundColor DarkGray -NoNewline
-Write-Host $pc -ForegroundColor Cyan -NoNewline
-Write-Host "   " -NoNewline
-Write-Host $c_vr -ForegroundColor DarkGray -NoNewline
-Write-Host "  " -NoNewline
-Write-Host $i_ram -ForegroundColor Green -NoNewline
-Write-Host " RAM " -ForegroundColor Green -NoNewline
-Write-Host ([string]$c_fb * $filled) -ForegroundColor Green -NoNewline
-Write-Host ([string]$c_ls * $empty) -ForegroundColor DarkGray -NoNewline
-Write-Host " ${usedRAM}" -ForegroundColor Green -NoNewline
-Write-Host "/" -ForegroundColor DarkGray -NoNewline
-Write-Host "${totalRAM}GB " -ForegroundColor Cyan -NoNewline
-Write-Host "${ramPercent}%" -ForegroundColor Green
-
-# Line 4: Versions
-Write-Host "  $c_vr  " -ForegroundColor Green -NoNewline
-Write-Host $i_node -ForegroundColor DarkGray -NoNewline
-Write-Host " Node: " -ForegroundColor Cyan -NoNewline
-Write-Host $v_node -ForegroundColor White -NoNewline
-Write-Host "  " -NoNewline
-Write-Host $c_dot -ForegroundColor DarkGray -NoNewline
-Write-Host "  " -NoNewline
-Write-Host $i_java -ForegroundColor DarkGray -NoNewline
-Write-Host " Java: " -ForegroundColor Cyan -NoNewline
-Write-Host $v_java -ForegroundColor White -NoNewline
-Write-Host "  " -NoNewline
-Write-Host $c_dot -ForegroundColor DarkGray -NoNewline
-Write-Host "  " -NoNewline
-Write-Host $i_php -ForegroundColor DarkGray -NoNewline
-Write-Host " PHP: " -ForegroundColor Cyan -NoNewline
-Write-Host $v_php -ForegroundColor White -NoNewline
-Write-Host "  " -NoNewline
-Write-Host $c_dot -ForegroundColor DarkGray -NoNewline
-Write-Host "  " -NoNewline
-Write-Host $i_go -ForegroundColor DarkGray -NoNewline
-Write-Host " Go: " -ForegroundColor Cyan -NoNewline
-Write-Host $v_go -ForegroundColor White
-
-# Line 5: News
-Write-Host "  $c_vr  " -ForegroundColor Green -NoNewline
-Write-Host $i_news -ForegroundColor DarkGray -NoNewline
-Write-Host " News: " -ForegroundColor Green -NoNewline
-Write-Host $newsDisp -ForegroundColor White -NoNewline
-Write-Host $newsHost -ForegroundColor DarkGray
-
-# Line 6: Link
-if ($newsUrl) {
-    Write-Host "  $c_vr  " -ForegroundColor Green -NoNewline
-    Write-Host $i_link -ForegroundColor DarkGray -NoNewline
-    Write-Host " Link: " -ForegroundColor DarkGray -NoNewline
-    Write-Host $newsUrl -ForegroundColor Cyan
+# Output UI using a compact TUI-style frame. Content is padded and wrapped so
+# the OpenCode-like rounded border stays aligned with long news links.
+$javaDisplay = $v_java
+if ($javaDisplay -match '(\d+(?:\.\d+)+)') {
+    $javaDisplay = $matches[1]
 }
 
-# Line 7: Empty card space for breathing room
-Write-Host "  $c_vr" -ForegroundColor Green
+$toolsLine = "TOOLS    Node $v_node | Java $javaDisplay | PHP $v_php | Go $v_go"
+$newsLine = "NEWS     $newsDisp"
+$terminalWidth = 120
+try {
+    $terminalWidth = $Host.UI.RawUI.WindowSize.Width
+} catch {}
 
-# Line 8: Bottom Border (Matching top line width)
-Write-Host ("  " + $c_ll + ([string]$c_hz * 72)) -ForegroundColor Green
+$maxPanelWidth = [math]::Max(40, $terminalWidth - 8)
+$linkWidth = if ($newsUrl) { 9 + $newsUrl.Length } else { 0 }
+$contentWidth = [math]::Max($toolsLine.Length, $newsLine.Length)
+$desiredPanelWidth = [math]::Max(58, $linkWidth)
+$desiredPanelWidth = [math]::Max($desiredPanelWidth, $contentWidth)
+$panelWidth = [int][math]::Min($maxPanelWidth, $desiredPanelWidth)
+$script:panelWidth = $panelWidth
+$panelBorder = "  ╭" + ("─" * ($panelWidth + 2)) + "╮"
+$panelBottom = "  ╰" + ("─" * ($panelWidth + 2)) + "╯"
+
+function Write-PanelLine {
+    param(
+        [string]$Text = "",
+        [ConsoleColor]$Color = [ConsoleColor]::White
+    )
+
+    if ($Text.Length -gt $script:panelWidth) {
+        $Text = $Text.Substring(0, $script:panelWidth - 3) + "..."
+    }
+
+    $line = $Text.PadRight($script:panelWidth)
+    Write-Host "  │ " -ForegroundColor DarkCyan -NoNewline
+    Write-Host $line -ForegroundColor $Color -NoNewline
+    Write-Host " │" -ForegroundColor DarkCyan
+}
+
+function Write-PanelLink {
+    param([string]$Url)
+
+    $prefix = "LINK     "
+    $indent = "         "
+    $remaining = $Url
+    $firstLine = $true
+    $available = $script:panelWidth - $prefix.Length
+
+    while ($remaining.Length -gt 0) {
+        $chunkLength = [math]::Min($available, $remaining.Length)
+        if ($firstLine) {
+            Write-PanelLine ($prefix + $remaining.Substring(0, $chunkLength)) Cyan
+            $firstLine = $false
+        } else {
+            Write-PanelLine ($indent + $remaining.Substring(0, $chunkLength)) Cyan
+        }
+        $remaining = $remaining.Substring($chunkLength)
+        $available = $script:panelWidth - $indent.Length
+    }
+}
+
+Write-Host ""
+Write-Host $panelBorder -ForegroundColor DarkCyan
+Write-PanelLine "DEVCITO // TERMINAL" Cyan
+Write-PanelLine "$greeting | $timeNow | ONLINE" DarkGray
+
+# System
+Write-PanelLine "SYSTEM" DarkCyan
+Write-PanelLine "USER     $user@$pc" Cyan
+Write-PanelLine ("MEMORY   " + ("#" * $filled) + ("-" * $empty) + " ${usedRAM}/${totalRAM}GB ${ramPercent}%") Green
+
+# Toolchain
+Write-PanelLine "TOOLS" DarkCyan
+Write-PanelLine $toolsLine White
+
+# News
+Write-PanelLine "SIGNAL" DarkCyan
+Write-PanelLine $newsLine White
+if ($newsUrl) {
+    Write-PanelLink $newsUrl
+}
+
+Write-Host $panelBottom -ForegroundColor DarkCyan
 Write-Host ""
 
 
