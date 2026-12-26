@@ -376,9 +376,9 @@ function Write-PanelLink {
 }
 
 Write-Host ""
-Write-Host "  ╔╦╗╔═╗╦  ╦╔═╗╦╔╦╗╔═╗" -ForegroundColor Cyan
-Write-Host "   ║║║╣ ╚╗╔╝║  ║ ║ ║ ║" -ForegroundColor Cyan
-Write-Host "  ═╩╝╚═╝ ╚╝ ╚═╝╩ ╩ ╚═╝" -ForegroundColor Cyan
+Write-Host "  ╔╦╗╔═╗╦  ╦╔═╗╦╔╦╗╔═╗  ╔╦╗╔═╗╦═╗╔╦╗╦╔╗╔╔═╗╦  " -ForegroundColor Cyan
+Write-Host "   ║║║╣ ╚╗╔╝║  ║ ║ ║ ║   ║ ║╣ ╠╦╝║║║║║║║╠═╣║  " -ForegroundColor Cyan
+Write-Host "  ═╩╝╚═╝ ╚╝ ╚═╝╩ ╩ ╚═╝   ╩ ╚═╝╩╚═╩ ╩╩╝╚╝╩ ╩╩═╝" -ForegroundColor Cyan
 $unitSymbol = if ($WeatherConfig.Units -eq "fahrenheit") { "°F" } else { "°C" }
 $dataTop = "  +" + ("-" * ($panelWidth + 2)) + "+"
 Write-Host $dataTop -ForegroundColor DarkCyan
