@@ -50,7 +50,8 @@ Al iniciar una sesión verás una cabecera textual `DEVCITO TERMINAL` en modo de
 
 * Estado visual de la sesión y hora actual.
 * Usuario, equipo y consumo de RAM.
-* Versiones detectadas de Node, Java, PHP y Go.
+* Clima actual, saludo, fecha y hora de la ubicación configurada.
+* Versiones detectadas de Node, Java, PHP, Go y Rust.
 * Una noticia tecnológica aleatoria almacenada en caché para no ralentizar cada inicio.
 
 ## 🎨 Personalización
@@ -58,8 +59,10 @@ Al iniciar una sesión verás una cabecera textual `DEVCITO TERMINAL` en modo de
 ### Script de Bienvenida (`welcome.ps1`)
 Puedes editar este archivo para cambiar:
 *   **Noticias**: Cambia la URL de la API en `Invoke-RestMethod` si prefieres noticias de otra categoría o fuente.
-*   **Colores**: Las variables `$c_...` al inicio del script definen la paleta de colores.
-*   **Versiones**: Agrega o quita herramientas en la función `Print-Row` o en la sección de versiones.
+*   **Colores**: Puedes ajustar los colores de `Write-Host` y los caracteres de borde definidos al inicio del script.
+*   **Versiones**: Agrega o quita herramientas en las variables de versiones, el objeto de caché y la lista `$toolItems`.
+*   **Clima**: Cambia `$WeatherConfig.City`, `Latitude`, `Longitude` y `Units` al inicio de `welcome.ps1`. `Units` acepta `celsius` o `fahrenheit`; los datos se obtienen de Open-Meteo.
+*   **Diseño**: El panel se adapta al ancho de la terminal y muestra las herramientas en una o dos columnas.
 
 ### Tema (`devcito.omp.json`)
 *   Cambia los colores hexadecimales en `"segments"` para ajustar el estilo visual del prompt.
