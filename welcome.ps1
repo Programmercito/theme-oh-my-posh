@@ -41,7 +41,7 @@ function Get-WeatherData {
     $fallback = @{
         City = $Config.City
         Temperature = "N/A"
-        Description = "Sin datos"
+        Description = "No data"
         WeatherCode = -1
     }
 
@@ -56,15 +56,15 @@ function Get-WeatherData {
         $weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude&current=temperature_2m,weather_code,is_day&temperature_unit=$unitQuery&timezone=auto"
         $response = Invoke-RestMethod -Uri $weatherUrl -TimeoutSec 5
         $description = switch ([int]$response.current.weather_code) {
-            0 { "Despejado" }
-            { $_ -in 1, 2 } { "Parcialmente nublado" }
-            3 { "Nublado" }
-            { $_ -in 45, 48 } { "Neblina" }
-            { $_ -in 51, 53, 55, 56, 57 } { "Llovizna" }
-            { $_ -in 61, 63, 65, 66, 67, 80, 81, 82 } { "Lluvia" }
-            { $_ -in 71, 73, 75, 77, 85, 86 } { "Nieve" }
-            { $_ -in 95, 96, 99 } { "Tormenta" }
-            default { "Clima variable" }
+            0 { "Clear" }
+            { $_ -in 1, 2 } { "Partly cloudy" }
+            3 { "Cloudy" }
+            { $_ -in 45, 48 } { "Fog" }
+            { $_ -in 51, 53, 55, 56, 57 } { "Drizzle" }
+            { $_ -in 61, 63, 65, 66, 67, 80, 81, 82 } { "Rain" }
+            { $_ -in 71, 73, 75, 77, 85, 86 } { "Snow" }
+            { $_ -in 95, 96, 99 } { "Thunderstorm" }
+            default { "Variable" }
         }
         return @{
             City = $Config.City
@@ -79,6 +79,7 @@ function Get-WeatherData {
 
 # Cache System
 $cacheFile = "$env:TEMP\devcito_cache.json"
+$cacheVersion = 2
 $cache = $null
 $needsUpdate = $true
 
@@ -94,6 +95,7 @@ if (Test-Path $cacheFile) {
 if ($cache -and
     $cache.articles -and
     $cache.articles.Count -gt 0 -and
+    $cache.cacheVersion -eq $cacheVersion -and
     $cache.PSObject.Properties.Name -contains "rust" -and
     $cache.PSObject.Properties.Name -contains "weather" -and
     $cache.weatherLocation -eq $weatherLocation) {
@@ -150,6 +152,7 @@ if ($cache -and
     } catch {}
 
     $cacheObj = @{
+        cacheVersion = $cacheVersion
         timestamp = (Get-Date).ToString("o")
         node = $v_node
         java = $v_java
@@ -187,7 +190,7 @@ if ($needsUpdate) {
         $weather = @{
             City = $weatherConfig.City
             Temperature = "N/A"
-            Description = "Sin datos"
+            Description = "No data"
             WeatherCode = -1
         }
         if ($weatherConfig.Enabled) {
@@ -198,15 +201,15 @@ if ($needsUpdate) {
                 $weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude&current=temperature_2m,weather_code,is_day&temperature_unit=$unitQuery&timezone=auto"
                 $response = Invoke-RestMethod -Uri $weatherUrl -TimeoutSec 5
                 $description = switch ([int]$response.current.weather_code) {
-                    0 { "Despejado" }
-                    { $_ -in 1, 2 } { "Parcialmente nublado" }
-                    3 { "Nublado" }
-                    { $_ -in 45, 48 } { "Neblina" }
-                    { $_ -in 51, 53, 55, 56, 57 } { "Llovizna" }
-                    { $_ -in 61, 63, 65, 66, 67, 80, 81, 82 } { "Lluvia" }
-                    { $_ -in 71, 73, 75, 77, 85, 86 } { "Nieve" }
-                    { $_ -in 95, 96, 99 } { "Tormenta" }
-                    default { "Clima variable" }
+                    0 { "Clear" }
+                    { $_ -in 1, 2 } { "Partly cloudy" }
+                    3 { "Cloudy" }
+                    { $_ -in 45, 48 } { "Fog" }
+                    { $_ -in 51, 53, 55, 56, 57 } { "Drizzle" }
+                    { $_ -in 61, 63, 65, 66, 67, 80, 81, 82 } { "Rain" }
+                    { $_ -in 71, 73, 75, 77, 85, 86 } { "Snow" }
+                    { $_ -in 95, 96, 99 } { "Thunderstorm" }
+                    default { "Variable" }
                 }
                 $weather = @{
                     City = $weatherConfig.City
@@ -230,6 +233,7 @@ if ($needsUpdate) {
         } catch {}
 
         $cacheObj = @{
+            cacheVersion = 2
             timestamp = (Get-Date).ToString("o")
             node = $v_n
             java = $v_j
@@ -254,9 +258,9 @@ if ($needsUpdate) {
 
 # --- Dynamic System Stats ---
 $hour = (Get-Date).Hour
-$greeting = if ($hour -lt 6) { "Buenas noches" } elseif ($hour -lt 12) { "Buenos días" } elseif ($hour -lt 19) { "Buenas tardes" } else { "Buenas noches" }
+$greeting = if ($hour -lt 6) { "Good night" } elseif ($hour -lt 12) { "Good morning" } elseif ($hour -lt 19) { "Good afternoon" } else { "Good evening" }
 $timeNow = Get-Date -Format "HH:mm:ss"
-$dateNow = Get-Date -Format "dddd, dd 'de' MMMM"
+$dateNow = (Get-Date).ToString("dddd, MMMM dd", [CultureInfo]::GetCultureInfo("en-US"))
 
 $memQuery = Get-CimInstance Win32_OperatingSystem -Property TotalVisibleMemorySize, FreePhysicalMemory
 $totalRAM = [math]::Round($memQuery.TotalVisibleMemorySize / 1MB, 2)
@@ -299,7 +303,7 @@ $toolItems = @(
     @{ Icon = $i_rust; Name = "Rust"; Version = $v_rust }
 )
 
-$newsLine = "$i_news  $newsDisp"
+$newsLine = "$i_news  NEWS: $newsDisp"
 $terminalWidth = 120
 try {
     $terminalWidth = $Host.UI.RawUI.WindowSize.Width
@@ -356,23 +360,7 @@ function Format-Tool {
 function Write-PanelLink {
     param([string]$Url)
 
-    $prefix = "LINK     "
-    $indent = "         "
-    $remaining = $Url
-    $firstLine = $true
-    $available = $script:panelWidth - $prefix.Length
-
-    while ($remaining.Length -gt 0) {
-        $chunkLength = [math]::Min($available, $remaining.Length)
-        if ($firstLine) {
-            Write-PanelLine ($prefix + $remaining.Substring(0, $chunkLength)) Cyan
-            $firstLine = $false
-        } else {
-            Write-PanelLine ($indent + $remaining.Substring(0, $chunkLength)) Cyan
-        }
-        $remaining = $remaining.Substring($chunkLength)
-        $available = $script:panelWidth - $indent.Length
-    }
+    Write-PanelLine "$i_link  $Url" Cyan
 }
 
 Write-Host ""
@@ -382,12 +370,10 @@ Write-Host "  ═╩╝╚═╝ ╚╝ ╚═╝╩ ╩ ╚═╝   ╩ ╚═�
 $unitSymbol = if ($WeatherConfig.Units -eq "fahrenheit") { "°F" } else { "°C" }
 $dataTop = "  +" + ("-" * ($panelWidth + 2)) + "+"
 Write-Host $dataTop -ForegroundColor DarkCyan
-Write-PanelLine "$greeting, $user" DarkGray
-Write-PanelLine "$i_weather  $($weather.City) $c_dot $($weather.Temperature)$unitSymbol $c_dot $($weather.Description)" Yellow
+Write-PanelLine "$greeting, $user $c_dot $($weather.City) $c_dot $($weather.Temperature)$unitSymbol $c_dot $($weather.Description)" DarkGray
 Write-PanelLine "$i_clock  $dateNow $c_dot $timeNow" Cyan
 Write-Host $panelBorder -ForegroundColor DarkCyan
 
-Write-PanelColumns "SYSTEM" "TOOLCHAIN" DarkCyan
 if ($script:panelWidth -ge 60) {
     Write-PanelColumns "$i_user  USER     $user" (Format-Tool $toolItems[0]) Cyan
     Write-PanelColumns "   PC       $pc" (Format-Tool $toolItems[1]) White
@@ -395,15 +381,12 @@ if ($script:panelWidth -ge 60) {
     Write-PanelColumns "   USAGE    ${usedRAM}/${totalRAM} GB  ${ramPercent}%" (Format-Tool $toolItems[3]) White
     Write-PanelColumns "" (Format-Tool $toolItems[4]) White
 } else {
-    Write-PanelLine "SYSTEM"
     Write-PanelLine "$i_user  USER   $user@$pc" Cyan
     Write-PanelLine ("$i_ram  RAM    " + ($c_fb.ToString() * $filled) + ($c_ls.ToString() * $empty) + "  ${ramPercent}%") Green
-    Write-PanelLine "TOOLCHAIN"
     foreach ($tool in $toolItems) { Write-PanelLine (Format-Tool $tool) White }
 }
 
-Write-PanelLine "SIGNAL" DarkCyan
-Write-PanelColumns $newsLine "$i_link ${newsHost}" White
+Write-PanelLine $newsLine White
 if ($newsUrl) { Write-PanelLink $newsUrl }
 
 Write-Host $panelBorder -ForegroundColor DarkCyan
